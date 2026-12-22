@@ -7,6 +7,7 @@ public class NearestDriversTests
 {
     [TestCaseSource(nameof(DistanceAndOrder))]
     [TestCaseSource(nameof(DriverCount))]
+    [TestCaseSource(nameof(MapBorders))]
     public void FindsNearestDrivers(Map map, Location order, (int Id, int Distance)[] expected)
     {
         var nearest = SortingSearch.Find(map, order);
@@ -100,6 +101,39 @@ public class NearestDriversTests
             }),
             new Location(2, 2),
             (10, 1), (20, 1), (30, 1), (40, 1), (50, 2));
+    }
+
+    private static IEnumerable<TestCaseData> MapBorders()
+    {
+        yield return Example(
+            "T1-11 Поиск – заказ в начальном углу карты 6×3 – порядок по расстоянию",
+            new Map(6, 3, new[] { DriverAt(1, 5, 2), DriverAt(2, 0, 2), DriverAt(3, 5, 0) }),
+            new Location(0, 0),
+            (2, 2), (3, 5), (1, 7));
+
+        yield return Example(
+            "T1-12 Поиск – заказ в дальнем углу карты 6×3 – порядок по расстоянию",
+            new Map(6, 3, new[] { DriverAt(1, 0, 0), DriverAt(2, 0, 2), DriverAt(3, 5, 1) }),
+            new Location(5, 2),
+            (3, 1), (2, 5), (1, 7));
+
+        yield return Example(
+            "T1-13 Поиск – заказ на краю карты 6×3 – порядок по расстоянию и Id",
+            new Map(6, 3, new[] { DriverAt(1, 3, 2), DriverAt(2, 0, 0), DriverAt(3, 5, 0), DriverAt(4, 5, 2) }),
+            new Location(3, 0),
+            (1, 2), (3, 2), (2, 3), (4, 4));
+
+        yield return Example(
+            "T1-14 Поиск – карта 1×1 – водитель в единственной клетке",
+            new Map(1, 1, new[] { DriverAt(1, 0, 0) }),
+            new Location(0, 0),
+            (1, 0));
+
+        yield return Example(
+            "T1-15 Поиск – заказ в дальнем углу карты 3×7 – порядок по расстоянию",
+            new Map(3, 7, new[] { DriverAt(1, 0, 0), DriverAt(2, 0, 6), DriverAt(3, 2, 1) }),
+            new Location(2, 6),
+            (2, 2), (3, 5), (1, 8));
     }
 
     private static TestCaseData Example(string name, Map map, Location order, params (int Id, int Distance)[] expected)
