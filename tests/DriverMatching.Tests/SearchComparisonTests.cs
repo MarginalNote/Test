@@ -3,40 +3,49 @@ using NUnit.Framework;
 
 namespace DriverMatching.Tests;
 
-[TestFixture(typeof(SortingSearch))]
-[TestFixture(typeof(SelectionSearch))]
-[TestFixture(typeof(DiamondSearch))]
 [Category("Дополнительные")]
-public class SearchComparisonTests<TSearch>
-    where TSearch : INearestDriversSearch, new()
+public class SearchComparisonTests
 {
     private const int MapCount = 500;
     private const int MaxSide = 12;
 
-    [Test]
-    [Description("Все алгоритмы на случайных картах находят тех же водителей, что и перебор с сортировкой (POST1-4)")]
-    public void FindsSameDriversAsSortingSearch()
+    private static readonly INearestDriversSearch[] ComparedSearches =
+    {
+        new SelectionSearch(),
+        new DiamondSearch(),
+    };
+
+    private static readonly INearestDriversSearch[] AllSearches =
+    {
+        new SortingSearch(),
+        new SelectionSearch(),
+        new DiamondSearch(),
+    };
+
+    [TestCaseSource(nameof(ComparedSearches))]
+    [Description("Остальные алгоритмы на случайных картах находят тех же водителей, что и перебор с сортировкой (POST1-4)")]
+    public void FindsSameDriversAsSortingSearch(INearestDriversSearch search)
     {
         for (var seed = 0; seed < MapCount; seed++)
         {
             var (map, order) = CreateRandomMap(new Random(seed));
 
-            var nearest = new TSearch().Find(map, order);
+            var nearest = search.Find(map, order);
 
             Assert.That(nearest, Is.EqualTo(new SortingSearch().Find(map, order)), $"Карта {seed}");
         }
     }
 
-    [Test]
+    [TestCaseSource(nameof(AllSearches))]
     [Description("Поиск не меняет состав водителей на карте (POST1-3)")]
-    public void KeepsDriversOnMap()
+    public void KeepsDriversOnMap(INearestDriversSearch search)
     {
         for (var seed = 0; seed < MapCount; seed++)
         {
             var (map, order) = CreateRandomMap(new Random(seed));
             var driversBefore = map.Drivers.ToArray();
 
-            new TSearch().Find(map, order);
+            search.Find(map, order);
 
             Assert.That(map.Drivers, Is.EqualTo(driversBefore), $"Карта {seed}");
         }
