@@ -19,6 +19,15 @@ public class RequestFormatTests
         return AssertRejectedAsync("/drivers/location", body);
     }
 
+    [TestCase("", TestName = "T2-42 Формат запроса заказа – пустое тело – отказ")]
+    [TestCase("{ \"id\": 1, \"y\": 2 }", TestName = "T2-43 Формат запроса заказа – нет поля x – отказ")]
+    [TestCase("{ \"id\": 1, \"x\": \"abc\", \"y\": 2 }", TestName = "T2-44 Формат запроса заказа – x не число – отказ")]
+    [TestCase("{ \"id\": 1, \"x\": 3000000000, \"y\": 2 }", TestName = "T2-45 Формат запроса заказа – x больше int – отказ")]
+    public Task RejectsOrderRequest(string body)
+    {
+        return AssertRejectedAsync("/orders/assign", body);
+    }
+
     private static async Task AssertRejectedAsync(string path, string body)
     {
         using var factory = new ApiFactory().WithDrivers(Drivers);

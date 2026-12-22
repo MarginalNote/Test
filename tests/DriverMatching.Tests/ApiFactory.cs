@@ -3,6 +3,7 @@ using DriverMatching.Api.Services;
 using DriverMatching.Core;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,6 +20,14 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
         ["MapSettings:N"] = $"{Width}",
         ["MapSettings:M"] = $"{Height}",
     };
+
+    private HttpMessageHandler _randomNumberApi = StubRandomNumberApi.Returns("[1]");
+
+    public ApiFactory WithRandomNumberApi(HttpMessageHandler handler)
+    {
+        _randomNumberApi = handler;
+        return this;
+    }
 
     public ApiFactory WithSetting(string key, string value)
     {
@@ -55,8 +64,16 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
         return CreateClient().PostAsJsonAsync("/drivers/location", new { driver.Id, driver.Location.X, driver.Location.Y });
     }
 
+    public Task<HttpResponseMessage> SendOrderAsync(Location location)
+    {
+        return CreateClient().PostAsJsonAsync("/orders/assign", new { Id = 7, location.X, location.Y });
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(_settings));
+        builder.ConfigureTestServices(services => services
+            .AddHttpClient<IRandomNumberSource, RandomNumberApiClient>()
+            .ConfigurePrimaryHttpMessageHandler(() => _randomNumberApi));
     }
 }

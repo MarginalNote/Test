@@ -1,6 +1,7 @@
 using DriverMatching.Api.Services;
 using DriverMatching.Api.Settings;
 using DriverMatching.Core;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,8 +11,20 @@ builder.Services.AddOptions<MapSettings>()
     .Validate(settings => settings.M > 0, "MapSettings:M: ожидается число больше нуля")
     .ValidateOnStart();
 
+builder.Services.AddOptions<RandomNumberApiSettings>()
+    .BindConfiguration("RandomNumberApi")
+    .Validate(settings => settings.TimeoutSeconds > 0, "RandomNumberApi:TimeoutSeconds: ожидается число больше нуля")
+    .ValidateOnStart();
+
 builder.Services.AddSingleton<INearestDriversSearch, DiamondSearch>();
 builder.Services.AddSingleton<IDriverStorage, DriverStorage>();
+builder.Services.AddTransient<IDriverAssignment, DriverAssignment>();
+builder.Services.AddHttpClient<IRandomNumberSource, RandomNumberApiClient>((services, client) =>
+{
+    var settings = services.GetRequiredService<IOptions<RandomNumberApiSettings>>().Value;
+    client.BaseAddress = new Uri(settings.BaseAddress);
+    client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
+});
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 

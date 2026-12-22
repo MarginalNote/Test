@@ -17,6 +17,14 @@ public sealed class DriverStorage : IDriverStorage
         _search = search;
     }
 
+    public bool IsOnMap(Location location)
+    {
+        lock (_lock)
+        {
+            return _map.Contains(location);
+        }
+    }
+
     public SetLocationResult SetLocation(Driver driver)
     {
         lock (_lock)
