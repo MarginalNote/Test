@@ -1,10 +1,10 @@
 namespace DriverMatching.Core;
 
-public static class SortingSearch
+public sealed class SortingSearch : INearestDriversSearch
 {
     private const int MaxDrivers = 5;
 
-    public static IReadOnlyList<NearestDriver> Find(Map map, Location order)
+    public IReadOnlyList<NearestDriver> Find(Map map, Location order)
     {
         return map.Drivers
             .Select(driver => new NearestDriver(driver, driver.Location.DistanceTo(order)))

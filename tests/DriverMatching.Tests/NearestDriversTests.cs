@@ -3,14 +3,16 @@ using NUnit.Framework;
 
 namespace DriverMatching.Tests;
 
-public class NearestDriversTests
+[TestFixture(typeof(SortingSearch))]
+public class NearestDriversTests<TSearch>
+    where TSearch : INearestDriversSearch, new()
 {
     [TestCaseSource(nameof(DistanceAndOrder))]
     [TestCaseSource(nameof(DriverCount))]
     [TestCaseSource(nameof(MapBorders))]
     public void FindsNearestDrivers(Map map, Location order, (int Id, int Distance)[] expected)
     {
-        var nearest = SortingSearch.Find(map, order);
+        var nearest = new TSearch().Find(map, order);
 
         Assert.That(nearest.Select(found => (found.Driver.Id, found.Distance)), Is.EqualTo(expected));
     }
