@@ -8,10 +8,10 @@ public sealed class Map
     {
         Width = width;
         Height = height;
-        Drivers = drivers;
+        Drivers = drivers.ToArray();
         _driversByCell = new Driver?[width, height];
 
-        foreach (var driver in drivers)
+        foreach (var driver in Drivers)
         {
             _driversByCell[driver.Location.X, driver.Location.Y] = driver;
         }
