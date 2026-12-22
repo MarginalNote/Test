@@ -4,6 +4,7 @@ using NUnit.Framework;
 namespace DriverMatching.Tests;
 
 [TestFixture(typeof(SortingSearch))]
+[TestFixture(typeof(SelectionSearch))]
 public class NearestDriversTests<TSearch>
     where TSearch : INearestDriversSearch, new()
 {
