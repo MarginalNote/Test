@@ -1,3 +1,4 @@
+using DriverMatching.Api.Limiting;
 using DriverMatching.Api.Services;
 using DriverMatching.Api.Settings;
 using DriverMatching.Core;
@@ -11,11 +12,16 @@ builder.Services.AddOptions<MapSettings>()
     .Validate(settings => settings.M > 0, "MapSettings:M: ожидается число больше нуля")
     .ValidateOnStart();
 
+builder.Services.AddOptions<ServiceSettings>()
+    .BindConfiguration("Settings")
+    .Validate(settings => settings.ParallelLimit > 0, "Settings:ParallelLimit: ожидается число больше нуля")
+    .ValidateOnStart();
 builder.Services.AddOptions<RandomNumberApiSettings>()
     .BindConfiguration("RandomNumberApi")
     .Validate(settings => settings.TimeoutSeconds > 0, "RandomNumberApi:TimeoutSeconds: ожидается число больше нуля")
     .ValidateOnStart();
 
+builder.Services.AddSingleton<ParallelRequestCounter>();
 builder.Services.AddSingleton<INearestDriversSearch, DiamondSearch>();
 builder.Services.AddSingleton<IDriverStorage, DriverStorage>();
 builder.Services.AddTransient<IDriverAssignment, DriverAssignment>();
@@ -30,6 +36,7 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+app.UseMiddleware<ParallelLimitMiddleware>();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.MapControllers();
