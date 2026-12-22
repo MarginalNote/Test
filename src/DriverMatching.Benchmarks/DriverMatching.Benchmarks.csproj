@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Зависимости BenchmarkDotNet 0.15.8 предупреждают, что не тестируются с net6.0 -->
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DriverMatching.Core\DriverMatching.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Анализатор BenchmarkDotNet собран для компилятора новее, чем в SDK 6 -->
+  <Target Name="RemoveBenchmarkAnalyzer" AfterTargets="ResolveLockFileAnalyzers">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'BenchmarkDotNet.Analyzers'" />
+    </ItemGroup>
+  </Target>
+
+</Project>
