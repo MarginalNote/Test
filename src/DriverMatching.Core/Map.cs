@@ -36,8 +36,15 @@ public sealed class Map
 
     /// <summary>Ставит водителя в свободную клетку; если он уже на карте, прежняя клетка освобождается.</summary>
     /// <returns>true, если водитель уже был на карте.</returns>
+    /// <exception cref="InvalidOperationException">Клетка занята другим водителем.</exception>
     public bool Place(Driver driver)
     {
+        var occupant = FindDriver(driver.Location);
+        if (occupant is not null && occupant.Id != driver.Id)
+        {
+            throw new InvalidOperationException($"Клетка ({driver.Location.X}, {driver.Location.Y}) занята другим водителем.");
+        }
+
         var wasOnMap = Remove(driver.Id);
         _driversById[driver.Id] = driver;
         _driversByCell[driver.Location.X, driver.Location.Y] = driver;
