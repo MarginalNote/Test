@@ -10,10 +10,12 @@ namespace DriverMatching.Api.Controllers;
 public sealed class DriversController : ControllerBase
 {
     private readonly IDriverStorage _storage;
+    private readonly ILogger<DriversController> _logger;
 
-    public DriversController(IDriverStorage storage)
+    public DriversController(IDriverStorage storage, ILogger<DriversController> logger)
     {
         _storage = storage;
+        _logger = logger;
     }
 
     /// <summary>Добавляет водителя на карту или меняет его координаты.</summary>
@@ -29,8 +31,20 @@ public sealed class DriversController : ControllerBase
         {
             SetLocationResult.Added => Ok(new MessageResponse(Messages.LocationAdded)),
             SetLocationResult.Changed => Ok(new MessageResponse(Messages.LocationChanged)),
-            SetLocationResult.Occupied => Problem(Messages.OccupiedLocation, statusCode: StatusCodes.Status409Conflict),
-            _ => Problem(Messages.InvalidLocation, statusCode: StatusCodes.Status400BadRequest),
+            SetLocationResult.Occupied => RejectOccupied(driver),
+            _ => RejectOutsideMap(driver),
         };
+    }
+
+    private ObjectResult RejectOccupied(Driver driver)
+    {
+        _logger.LocationOccupied(driver.Id, driver.Location.X, driver.Location.Y);
+        return Problem(Messages.OccupiedLocation, statusCode: StatusCodes.Status409Conflict);
+    }
+
+    private ObjectResult RejectOutsideMap(Driver driver)
+    {
+        _logger.DriverOutsideMap(driver.Id, driver.Location.X, driver.Location.Y);
+        return Problem(Messages.InvalidLocation, statusCode: StatusCodes.Status400BadRequest);
     }
 }

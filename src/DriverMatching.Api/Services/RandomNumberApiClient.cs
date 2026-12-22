@@ -6,19 +6,25 @@ namespace DriverMatching.Api.Services;
 public sealed class RandomNumberApiClient : IRandomNumberSource
 {
     private readonly HttpClient _httpClient;
+    private readonly ILogger<RandomNumberApiClient> _logger;
 
-    public RandomNumberApiClient(HttpClient httpClient)
+    public RandomNumberApiClient(HttpClient httpClient, ILogger<RandomNumberApiClient> logger)
     {
         _httpClient = httpClient;
+        _logger = logger;
     }
 
     public async Task<int> GetNumberAsync(int max, CancellationToken cancellationToken)
     {
         var number = await RequestNumberAsync(max, cancellationToken);
 
-        return number >= 1 && number <= max
-            ? number.Value
-            : Random.Shared.Next(1, max + 1);
+        if (number >= 1 && number <= max)
+        {
+            return number.Value;
+        }
+
+        _logger.RandomNumberCreatedLocally(max);
+        return Random.Shared.Next(1, max + 1);
     }
 
     private async Task<int?> RequestNumberAsync(int max, CancellationToken cancellationToken)
@@ -33,6 +39,7 @@ public sealed class RandomNumberApiClient : IRandomNumberSource
         }
         catch (Exception exception) when (IsApiFailure(exception, cancellationToken))
         {
+            _logger.RandomNumberApiFailed(exception);
             return null;
         }
     }
