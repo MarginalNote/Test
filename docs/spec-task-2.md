@@ -37,7 +37,7 @@
 
 ## Предусловия
 
-- PRE2-1. N, M, `ParallelLimit` и `TimeoutSeconds` больше нуля. Иначе приложение не запускается и называет неверный ключ.
+- PRE2-1. N, M, `ParallelLimit` и `TimeoutSeconds` больше нуля, `BaseAddress` — абсолютный адрес http или https. Иначе приложение не запускается и называет неверный ключ.
 - PRE2-2. При запуске на карте нет водителей.
 
 ## Инварианты
@@ -229,6 +229,7 @@ T2-22 и T2-23 отличаются только номером. T2-24 — пу�
 | T2-47 | PRE2-1 | M = 0 | `MapSettings:M` |
 | T2-48 | PRE2-1 | ParallelLimit = 0 | `Settings:ParallelLimit` |
 | T2-49 | PRE2-1 | TimeoutSeconds = 0 | `RandomNumberApi:TimeoutSeconds` |
+| T2-52 | PRE2-1 | BaseAddress пустой | `RandomNumberApi:BaseAddress` |
 
 ## Поведение задания 1
 

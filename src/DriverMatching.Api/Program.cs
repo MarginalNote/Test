@@ -19,6 +19,7 @@ builder.Services.AddOptions<ServiceSettings>()
 builder.Services.AddOptions<RandomNumberApiSettings>()
     .BindConfiguration("RandomNumberApi")
     .Validate(settings => settings.TimeoutSeconds > 0, "RandomNumberApi:TimeoutSeconds: ожидается число больше нуля")
+    .Validate(settings => settings.HasAbsoluteAddress(), "RandomNumberApi:BaseAddress: ожидается абсолютный адрес http или https")
     .ValidateOnStart();
 
 builder.Services.AddSingleton<ParallelRequestCounter>();
