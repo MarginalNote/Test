@@ -6,6 +6,7 @@ public static class SortingSearch
     {
         return map.Drivers
             .Select(driver => new NearestDriver(driver, driver.Location.DistanceTo(order)))
+            .OrderBy(found => found.Distance)
             .ToArray();
     }
 }
