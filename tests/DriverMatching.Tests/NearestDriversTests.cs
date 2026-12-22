@@ -5,6 +5,7 @@ namespace DriverMatching.Tests;
 
 [TestFixture(typeof(SortingSearch))]
 [TestFixture(typeof(SelectionSearch))]
+[TestFixture(typeof(DiamondSearch))]
 public class NearestDriversTests<TSearch>
     where TSearch : INearestDriversSearch, new()
 {
